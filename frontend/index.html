@@ -282,7 +282,7 @@
     <div class="container-fluid mt-4">
         <!-- Statistics Cards -->
         <div class="row mb-4">
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="card stat-card">
                     <div class="card-body">
                         <h6 class="card-title text-muted">Total Visitors</h6>
@@ -290,7 +290,15 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
+                <div class="card stat-card">
+                    <div class="card-body">
+                        <h6 class="card-title text-muted">Total Visitors YTD</h6>
+                        <h2 class="mb-0" id="ytdVisitors">0</h2>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
                 <div class="card stat-card">
                     <div class="card-body">
                         <h6 class="card-title text-muted">Today's Visitors</h6>
@@ -298,7 +306,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <div class="card stat-card">
                     <div class="card-body">
                         <h6 class="card-title text-muted">CINC Synced</h6>
@@ -1971,6 +1979,7 @@
                 const data = await response.json();
                 
                 document.getElementById('totalVisitors').textContent = data.total_visitors;
+                document.getElementById('ytdVisitors').textContent = data.ytd_visitors;
                 document.getElementById('todayVisitors').textContent = data.today_visitors;
                 document.getElementById('cincSynced').textContent = data.cinc_synced;
             } catch (error) {

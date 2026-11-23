@@ -1963,12 +1963,35 @@ def get_stats(site: Optional[str] = None, current_user: UserInDB = Depends(get_c
                     WHERE DATE(created_at, 'localtime') = DATE('now', 'localtime')
                 """).fetchone()["count"]
 
-            cinc_synced = cursor.execute(
-                "SELECT COUNT(*) as count FROM visitors WHERE cinc_synced = 1"
-            ).fetchone()["count"]
+            if site:
+                cinc_synced = cursor.execute(
+                    "SELECT COUNT(*) as count FROM visitors WHERE cinc_synced = 1 AND site = ?", (site,)
+                ).fetchone()["count"]
+            else:
+                cinc_synced = cursor.execute(
+                    "SELECT COUNT(*) as count FROM visitors WHERE cinc_synced = 1"
+                ).fetchone()["count"]
+
+        # Year-to-date visitors (Eastern time via 'localtime'), same site scoping as total_visitors
+        ytd_sql = "SELECT COUNT(*) as count FROM visitors WHERE strftime('%Y', created_at, 'localtime') = strftime('%Y', 'now', 'localtime')"
+        ytd_params: list = []
+        if current_user.role == "user":
+            if not site_list or (site and site not in site_list):
+                ytd_sql = None
+            elif site:
+                ytd_sql += " AND site = ?"
+                ytd_params = [site]
+            else:
+                ytd_sql += f" AND site IN ({','.join('?' for _ in site_list)})"
+                ytd_params = site_list
+        elif site:
+            ytd_sql += " AND site = ?"
+            ytd_params = [site]
+        ytd_visitors = cursor.execute(ytd_sql, ytd_params).fetchone()["count"] if ytd_sql else 0
 
         return {
             "total_visitors": total_visitors,
+            "ytd_visitors": ytd_visitors,
             "today_visitors": today_visitors,
             "cinc_synced": cinc_synced
         }
