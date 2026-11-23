@@ -295,7 +295,7 @@ List all agents (optional `site` parameter)
 ### Statistics
 
 **GET /stats**
-Get dashboard statistics (optional `site` parameter)
+Get dashboard statistics (optional `site` parameter). Returns `total_visitors`, `ytd_visitors` (since Jan 1 of the current year, Eastern time), `today_visitors`, and `cinc_synced`. All counts respect site-based access control and the `site` filter.
 
 **GET /sites**
 Get list of all sites/communities

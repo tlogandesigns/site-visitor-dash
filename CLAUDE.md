@@ -300,6 +300,7 @@ Required in `.env` file:
 - Site field changed to required dropdown
 - Price range extended to $1M+
 - User tracking: Shows which user created each visitor
+- Dashboard stat cards: Total Visitors, Total Visitors YTD (`ytd_visitors` from `/stats`, Eastern-time calendar year), Today's Visitors, CINC Synced — all four honor the site filter for every role
 
 ### Code Quality
 - Migrated to Pydantic V2 validators (future-proof for V3)
