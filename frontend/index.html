@@ -1932,13 +1932,21 @@
                 return option;
             };
 
+            // "Sub" is always offered first, for any site
+            const subAgent = agents.find(a => a.name === 'Sub');
+            const realAgents = agents.filter(a => a !== subAgent);
+            if (subAgent) {
+                const subOption = makeOption(subAgent);
+                agentSelect.appendChild(subOption);
+            }
+
             if (!site) {
-                agents.forEach(agent => agentSelect.appendChild(makeOption(agent)));
+                realAgents.forEach(agent => agentSelect.appendChild(makeOption(agent)));
             } else {
                 // Admins can log traffic at any site under any agent: list the
                 // site's assigned agents first, then everyone else.
-                const assigned = agents.filter(a => a.sites && a.sites.includes(site));
-                const others = agents.filter(a => !(a.sites && a.sites.includes(site)));
+                const assigned = realAgents.filter(a => a.sites && a.sites.includes(site));
+                const others = realAgents.filter(a => !(a.sites && a.sites.includes(site)));
 
                 if (assigned.length > 0) {
                     const group = document.createElement('optgroup');

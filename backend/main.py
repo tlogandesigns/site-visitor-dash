@@ -50,6 +50,9 @@ async def lifespan(app: FastAPI):
     # Initialize super admin
     initialize_super_admin()
 
+    # Ensure the "Sub" placeholder agent exists (admins log substitute traffic under it)
+    ensure_sub_agent()
+
     # Run the represented-visitor 60-day follow-up check once a day
     scheduler.add_job(
         check_represented_followups,
@@ -616,6 +619,29 @@ def get_user_accessible_sites(cursor, user: UserInDB) -> List[str]:
     ).fetchall()
 
     return [s["site"] for s in agent_sites]
+
+SUB_AGENT_NAME = "Sub"
+SUB_AGENT_CINC_ID = "MM5961B5448FEA4EDCAD4878ACFF9744C4"
+
+
+def ensure_sub_agent():
+    """Create the "Sub" agent if missing, keep it active, and keep its CINC ID current."""
+    with get_db() as conn:
+        cursor = conn.cursor()
+        try:
+            cursor.execute(
+                "INSERT OR IGNORE INTO agents (name, cinc_id) VALUES (?, ?)",
+                (SUB_AGENT_NAME, SUB_AGENT_CINC_ID)
+            )
+            cursor.execute(
+                "UPDATE agents SET active = 1, cinc_id = ? WHERE name = ?",
+                (SUB_AGENT_CINC_ID, SUB_AGENT_NAME)
+            )
+            conn.commit()
+        except sqlite3.IntegrityError as e:
+            conn.rollback()
+            print(f"Could not set up Sub agent (CINC ID already used by another agent?): {e}")
+
 
 def sync_to_zapier(visitor_data: dict, agent_data: dict) -> dict:
     """

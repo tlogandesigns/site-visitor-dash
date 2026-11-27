@@ -288,6 +288,11 @@ Required in `.env` file:
 - `POST /admin/check-represented-followups` (admin only) manually re-runs the check, useful for testing without waiting for the daily schedule
 - Existing databases need `scripts/migrate_add_represented_notification.py` run once to add the new column
 
+### "Sub" Capturing Agent (2026)
+- Admins can log a visitor at any site under any agent; the capturing agent dropdown lists the site's agents first, then all others
+- An agent named `Sub` (cinc_id `MM5961B5448FEA4EDCAD4878ACFF9744C4`, `SUB_AGENT_CINC_ID` in `backend/main.py`) is auto-created/reactivated on startup by `ensure_sub_agent()`, which also keeps its CINC ID current, and always appears first in the admin capturing-agent dropdown
+- Sub leads and notes sync to CINC like any other agent
+
 ### CINC Integration Enhancements
 - **Note Syncing**: Notes are automatically synced to CINC when added
 - **Type Differentiation**: Webhook payloads include `type` field:
