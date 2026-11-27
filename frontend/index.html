@@ -1925,16 +1925,43 @@
             const agentSelect = document.getElementById('capturingAgent');
             agentSelect.innerHTML = '<option value="">Select agent...</option>';
 
-            const filteredAgents = site
-                ? agents.filter(a => a.sites && a.sites.includes(site))
-                : agents;
-
-            filteredAgents.forEach(agent => {
+            const makeOption = (agent) => {
                 const option = document.createElement('option');
                 option.value = agent.id;
                 option.textContent = agent.name;
-                agentSelect.appendChild(option);
-            });
+                return option;
+            };
+
+            if (!site) {
+                agents.forEach(agent => agentSelect.appendChild(makeOption(agent)));
+            } else {
+                // Admins can log traffic at any site under any agent: list the
+                // site's assigned agents first, then everyone else.
+                const assigned = agents.filter(a => a.sites && a.sites.includes(site));
+                const others = agents.filter(a => !(a.sites && a.sites.includes(site)));
+
+                if (assigned.length > 0) {
+                    const group = document.createElement('optgroup');
+                    group.label = `Assigned to ${site}`;
+                    assigned.forEach(agent => group.appendChild(makeOption(agent)));
+                    agentSelect.appendChild(group);
+                }
+                if (others.length > 0) {
+                    const group = document.createElement('optgroup');
+                    group.label = 'Other agents';
+                    others.forEach(agent => group.appendChild(makeOption(agent)));
+                    agentSelect.appendChild(group);
+                }
+            }
+
+            // Default to the admin's own linked agent, if any
+            if (currentUser && currentUser.agent_id &&
+                agents.some(a => a.id === currentUser.agent_id)) {
+                agentSelect.value = String(currentUser.agent_id);
+            }
+            // Admins with no linked agent must pick one (backend rejects otherwise)
+            const isAdmin = currentUser && (currentUser.role === 'admin' || currentUser.role === 'super_admin');
+            agentSelect.required = isAdmin && !currentUser.agent_id;
         }
 
         // Validate phone number
